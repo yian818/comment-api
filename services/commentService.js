@@ -106,18 +106,38 @@ class CommentService {
    * 屏蔽评论
    * @param {string} id - 评论ID
    * @returns {Object|null} 屏蔽后的评论对象或null
+   * @returns {Object} result - 结果对象
+   * @returns {Object|null} result.comment - 评论对象
+   * @returns {boolean} result.alreadyBlocked - 是否已屏蔽
    */
   async blockComment(id) {
     const comment = comments.find(c => c.id === id);
     
     if (!comment) {
-      return null;
+      return {
+        comment: null,
+        alreadyBlocked: false,
+        notFound: true
+      };
+    }
+    
+    // 检查是否已经被屏蔽
+    if (comment.status === 'blocked') {
+      return {
+        comment,
+        alreadyBlocked: true,
+        notFound: false
+      };
     }
     
     comment.status = 'blocked';
     comment.updatedAt = new Date().toISOString();
     
-    return comment;
+    return {
+      comment,
+      alreadyBlocked: false,
+      notFound: false
+    };
   }
 
   /**
